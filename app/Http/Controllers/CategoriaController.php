@@ -11,7 +11,7 @@ class CategoriaController extends Controller
 {
     public function index(Request $request): View
     {
-        $categorias = Categoria::where('user_id', $request->user()->id)->orderBy('nome')->get();
+        $categorias = $request->user()->categorias()->orderBy('nome')->get();
 
         return view('categorias.index', compact('categorias'));
     }
@@ -23,37 +23,46 @@ class CategoriaController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $categoria = new Categoria($this->validateCategoria($request));
-        $categoria->user_id = $request->user()->id;
-        $categoria->save();
+        $request->user()->categorias()->create($this->validateCategoria($request));
 
         return redirect()->route('categorias.index')->with('success', 'Categoria criada com sucesso.');
     }
 
-    public function show(Categoria $categoria): View
+    public function show(Request $request, Categoria $categoria): View
     {
+        $this->ensureUserOwnsCategoria($request, $categoria);
 
         return view('categorias.show', compact('categoria'));
     }
 
-    public function edit(Categoria $categoria): View
+    public function edit(Request $request, Categoria $categoria): View
     {
+        $this->ensureUserOwnsCategoria($request, $categoria);
 
         return view('categorias.edit', compact('categoria'));
     }
 
     public function update(Request $request, Categoria $categoria): RedirectResponse
     {
+        $this->ensureUserOwnsCategoria($request, $categoria);
+
         $categoria->update($this->validateCategoria($request));
 
         return redirect()->route('categorias.index')->with('success', 'Categoria atualizada com sucesso.');
     }
 
-    public function destroy(Categoria $categoria): RedirectResponse
+    public function destroy(Request $request, Categoria $categoria): RedirectResponse
     {
+        $this->ensureUserOwnsCategoria($request, $categoria);
+
         $categoria->delete();
 
         return redirect()->route('categorias.index')->with('success', 'Categoria excluída com sucesso.');
+    }
+
+    private function ensureUserOwnsCategoria(Request $request, Categoria $categoria): void
+    {
+        abort_unless($categoria->user_id === $request->user()->id, 403);
     }
 
     /** @return array{nome: string, tipo: string} */

@@ -21,6 +21,24 @@
                     <flux:sidebar.item icon="wallet" :href="route('carteiras.index')" :current="request()->routeIs('carteiras.*')" wire:navigate>
                         {{ __('Carteiras') }}
                     </flux:sidebar.item>
+                    <flux:sidebar.item icon="arrows-right-left" :href="route('movimentacoes.index')" :current="request()->routeIs('movimentacoes.*')" wire:navigate>
+                        {{ __('Movimentações') }}
+                    </flux:sidebar.item>
+                    <flux:sidebar.item icon="chart-pie" :href="route('ativos-carteira.index')" :current="request()->routeIs('ativos-carteira.*')" wire:navigate>
+                        {{ __('Ativos') }}
+                    </flux:sidebar.item>
+                    <flux:sidebar.item icon="arrow-trending-up" :href="route('operacoes-cripto.index')" :current="request()->routeIs('operacoes-cripto.*')" wire:navigate>
+                        {{ __('Operações') }}
+                    </flux:sidebar.item>
+                    <flux:sidebar.item icon="building-library" :href="route('investimentos-renda-fixa.index')" :current="request()->routeIs('investimentos-renda-fixa.*')" wire:navigate>
+                        {{ __('Renda fixa') }}
+                    </flux:sidebar.item>
+                    <flux:sidebar.item icon="bell" :href="route('alertas.index')" :current="request()->routeIs('alertas.*')" wire:navigate>
+                        {{ __('Alertas') }}
+                    </flux:sidebar.item>
+                    <flux:sidebar.item icon="currency-dollar" :href="route('criptomoedas.index')" :current="request()->routeIs('criptomoedas.*')" wire:navigate>
+                        {{ __('Criptomoedas') }}
+                    </flux:sidebar.item>
                     @if (auth()->user()->is_admin)
                         <flux:sidebar.item icon="users" :href="route('usuarios.index')" :current="request()->routeIs('usuarios.*')" wire:navigate>
                             {{ __('Usuários') }}

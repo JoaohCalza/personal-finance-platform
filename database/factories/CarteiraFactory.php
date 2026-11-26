@@ -14,7 +14,7 @@ class CarteiraFactory extends Factory
     {
         return [
             'user_id' => User::factory(),
-            'nome' => fake()->words(2, true),
+            'nome' => 'Carteira '.fake()->word(),
         ];
     }
 }

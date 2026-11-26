@@ -71,6 +71,30 @@ class User extends Authenticatable implements FilamentUser, PasskeyUser
         return $this->hasMany(Carteira::class);
     }
 
+    /** @return HasMany<Categoria, $this> */
+    public function categorias(): HasMany
+    {
+        return $this->hasMany(Categoria::class);
+    }
+
+    /** @return HasMany<Alerta, $this> */
+    public function alertas(): HasMany
+    {
+        return $this->hasMany(Alerta::class);
+    }
+
+    /** @return HasMany<Movimentacao, $this> */
+    public function movimentacoes(): HasMany
+    {
+        return $this->hasMany(Movimentacao::class);
+    }
+
+    /** @return HasMany<InvestimentoRendaFixa, $this> */
+    public function investimentosRendaFixa(): HasMany
+    {
+        return $this->hasMany(InvestimentoRendaFixa::class);
+    }
+
     public function canAccessPanel(Panel $panel): bool
     {
         return boolval($this->is_admin);

@@ -68,17 +68,17 @@ class CategoriaControllerTest extends TestCase
         $this->assertModelMissing($categoria);
     }
 
-    public function test_authenticated_user_can_update_and_delete_another_users_category(): void
+    public function test_users_cannot_access_another_users_category(): void
     {
         $categoria = Categoria::factory()->create(['nome' => 'Original']);
         $this->actingAs(User::factory()->create());
 
-        $this->put(route('categorias.update', $categoria), ['nome' => 'Alterada', 'tipo' => 'receita'])
-            ->assertRedirect(route('categorias.index'));
-        $this->assertDatabaseHas('categorias', ['id' => $categoria->id, 'nome' => 'Alterada', 'tipo' => 'receita']);
+        $this->get(route('categorias.show', $categoria))->assertForbidden();
+        $this->get(route('categorias.edit', $categoria))->assertForbidden();
+        $this->put(route('categorias.update', $categoria), ['nome' => 'Alterada', 'tipo' => 'receita'])->assertForbidden();
+        $this->delete(route('categorias.destroy', $categoria))->assertForbidden();
 
-        $this->delete(route('categorias.destroy', $categoria))->assertRedirect(route('categorias.index'));
-        $this->assertModelMissing($categoria);
+        $this->assertDatabaseHas('categorias', ['id' => $categoria->id, 'nome' => 'Original', 'tipo' => 'despesa']);
     }
 
     public function test_invalid_category_is_not_saved_and_form_shows_errors_and_old_input(): void
