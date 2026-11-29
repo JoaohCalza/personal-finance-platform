@@ -19,6 +19,7 @@ class CriptomoedaControllerTest extends TestCase
 
     public function test_any_user_can_list_and_view_cryptocurrencies_with_escaped_names(): void
     {
+        $this->fakeApisExternas();
         $criptomoeda = Criptomoeda::factory()->create(['nome' => '<script>alert(1)</script>']);
         $this->actingAs(User::factory()->create());
 
@@ -79,5 +80,31 @@ class CriptomoedaControllerTest extends TestCase
             ->assertSessionHasErrors(['simbolo', 'api_id']);
 
         $this->assertDatabaseCount('criptomoedas', 1);
+    }
+
+    public function test_show_displays_current_quote_and_price_analysis(): void
+    {
+        $this->fakeApisExternas(
+            cotacoes: ['bitcoin' => ['brl' => 139, 'brl_24h_change' => -1.25]],
+            historico: array_map(fn (int $dia): float => 100.0 + $dia, range(0, 39)),
+        );
+        $criptomoeda = Criptomoeda::factory()->create(['api_id' => 'bitcoin']);
+
+        $this->actingAs(User::factory()->create())->get(route('criptomoedas.show', $criptomoeda))
+            ->assertOk()
+            ->assertSee('R$ 139,00')
+            ->assertSee('-1,25%')
+            ->assertSee('Tendência de alta')
+            ->assertSee('IFR sobrecomprado');
+    }
+
+    public function test_show_explains_when_price_history_is_unavailable(): void
+    {
+        $this->fakeApisExternas();
+        $criptomoeda = Criptomoeda::factory()->create();
+
+        $this->actingAs(User::factory()->create())->get(route('criptomoedas.show', $criptomoeda))
+            ->assertOk()
+            ->assertSee('Histórico de preços indisponível no momento.');
     }
 }

@@ -19,6 +19,7 @@ class InvestimentoRendaFixaControllerTest extends TestCase
 
     public function test_list_only_displays_owned_investments(): void
     {
+        $this->fakeApisExternas();
         $user = User::factory()->create();
         InvestimentoRendaFixa::factory()->for($user)->create(['valor_aplicado' => 1234.56]);
         InvestimentoRendaFixa::factory()->create(['valor_aplicado' => 9876.54]);
@@ -42,7 +43,7 @@ class InvestimentoRendaFixaControllerTest extends TestCase
         $user = User::factory()->create();
 
         $this->actingAs($user)->post(route('investimentos-renda-fixa.store'), [
-            'tipo' => 'tesouro_direto', 'valor_aplicado' => '5000', 'data_aplicacao' => '2026-11-01', 'user_id' => User::factory()->create()->id,
+            'tipo' => 'tesouro_direto', 'indexador' => 'prefixado', 'valor_aplicado' => '5000', 'data_aplicacao' => '2026-11-01', 'user_id' => User::factory()->create()->id,
         ])->assertRedirect(route('investimentos-renda-fixa.index'));
 
         $investimento = InvestimentoRendaFixa::sole();
@@ -55,6 +56,7 @@ class InvestimentoRendaFixaControllerTest extends TestCase
     public function test_owned_investment_can_be_viewed_edited_updated_and_deleted(): void
     {
         $user = User::factory()->create();
+        $this->fakeApisExternas();
         $investimento = InvestimentoRendaFixa::factory()->for($user)->create(['tipo' => 'lci']);
         $this->actingAs($user);
 
@@ -62,9 +64,9 @@ class InvestimentoRendaFixaControllerTest extends TestCase
         $this->get(route('investimentos-renda-fixa.edit', $investimento))->assertOk()->assertSee('LCI');
 
         $this->put(route('investimentos-renda-fixa.update', $investimento), [
-            'tipo' => 'cdb', 'valor_aplicado' => '1000', 'taxa' => '12.5', 'data_aplicacao' => '2026-01-01', 'data_vencimento' => '2027-01-01',
+            'tipo' => 'cdb', 'indexador' => 'cdi', 'valor_aplicado' => '1000', 'taxa' => '12.5', 'data_aplicacao' => '2026-01-01', 'data_vencimento' => '2027-01-01',
         ])->assertRedirect(route('investimentos-renda-fixa.index'));
-        $this->assertDatabaseHas('investimentos_renda_fixa', ['id' => $investimento->id, 'tipo' => 'cdb', 'taxa' => 12.5]);
+        $this->assertDatabaseHas('investimentos_renda_fixa', ['id' => $investimento->id, 'tipo' => 'cdb', 'indexador' => 'cdi', 'taxa' => 12.5]);
 
         $this->delete(route('investimentos-renda-fixa.destroy', $investimento))->assertRedirect(route('investimentos-renda-fixa.index'));
         $this->assertModelMissing($investimento);
@@ -87,11 +89,27 @@ class InvestimentoRendaFixaControllerTest extends TestCase
     {
         $this->actingAs(User::factory()->create());
 
-        $this->post(route('investimentos-renda-fixa.store'), [])->assertSessionHasErrors(['tipo', 'valor_aplicado', 'data_aplicacao']);
+        $this->post(route('investimentos-renda-fixa.store'), [])->assertSessionHasErrors(['tipo', 'indexador', 'valor_aplicado', 'data_aplicacao']);
         $this->post(route('investimentos-renda-fixa.store'), [
-            'tipo' => 'poupanca', 'valor_aplicado' => '0', 'taxa' => '-1', 'data_aplicacao' => '2026-11-01', 'data_vencimento' => '2026-10-01',
-        ])->assertSessionHasErrors(['tipo', 'valor_aplicado', 'taxa', 'data_vencimento']);
+            'tipo' => 'poupanca', 'indexador' => 'ipca', 'valor_aplicado' => '0', 'taxa' => '-1', 'data_aplicacao' => '2026-11-01', 'data_vencimento' => '2026-10-01',
+        ])->assertSessionHasErrors(['tipo', 'indexador', 'valor_aplicado', 'taxa', 'data_vencimento']);
 
         $this->assertDatabaseCount('investimentos_renda_fixa', 0);
+    }
+
+    public function test_list_shows_totals_yield_and_projection_at_maturity(): void
+    {
+        $this->travelTo('2027-01-01');
+        $this->fakeApisExternas();
+        $user = User::factory()->create();
+        InvestimentoRendaFixa::factory()->for($user)->create([
+            'tipo' => 'cdb', 'indexador' => 'prefixado', 'valor_aplicado' => 1000, 'taxa' => 10,
+            'data_aplicacao' => '2026-01-01', 'data_vencimento' => '2028-01-01',
+        ]);
+
+        $this->actingAs($user)->get(route('investimentos-renda-fixa.index'))
+            ->assertOk()
+            ->assertSeeInOrder(['Total aplicado', 'R$ 1.000,00', 'Valor atual (estimado)', 'R$ 1.100,00', 'Rendimento até hoje', '+R$ 100,00', '+10,00%'])
+            ->assertSeeInOrder(['10% a.a.', 'R$ 1.000,00', 'R$ 1.100,00', '+R$ 100,00', 'R$ 1.210,00', '01/01/2026', 'até 01/01/2028']);
     }
 }

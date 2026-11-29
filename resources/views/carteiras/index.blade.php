@@ -34,7 +34,7 @@
                                 <div class="flex justify-end gap-1">
                                     <flux:button size="sm" variant="ghost" icon="eye" :href="route('carteiras.show', $carteira)" wire:navigate :aria-label="__('Ver')" />
                                     <flux:button size="sm" variant="ghost" icon="pencil-square" :href="route('carteiras.edit', $carteira)" wire:navigate :aria-label="__('Editar')" />
-                                    <form method="POST" action="{{ route('carteiras.destroy', $carteira) }}" onsubmit="return confirm('{{ __('Excluir esta carteira?') }}')">
+                                    <form method="POST" action="{{ route('carteiras.destroy', $carteira) }}" data-confirm="{{ __('Excluir esta carteira?') }}" data-confirm-text="{{ __('Todas as operações e posições desta carteira também serão excluídas.') }}">
                                         @csrf
                                         @method('DELETE')
                                         <flux:button size="sm" variant="ghost" icon="trash" type="submit" class="text-red-500!" :aria-label="__('Excluir')" />

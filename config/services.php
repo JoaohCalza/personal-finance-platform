@@ -35,4 +35,14 @@ return [
         ],
     ],
 
+    'coingecko' => [
+        'base_url' => env('COINGECKO_BASE_URL', 'https://api.coingecko.com/api/v3'),
+        'api_key' => env('COINGECKO_API_KEY'),
+        'cache_minutos' => (int) env('COINGECKO_CACHE_MINUTOS', 5),
+    ],
+
+    'banco_central' => [
+        'base_url' => env('BANCO_CENTRAL_BASE_URL', 'https://api.bcb.gov.br/dados/serie'),
+    ],
+
 ];

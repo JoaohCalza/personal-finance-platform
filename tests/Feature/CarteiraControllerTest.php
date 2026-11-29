@@ -92,4 +92,25 @@ class CarteiraControllerTest extends TestCase
         $this->assertDatabaseCount('carteiras', 1);
         $this->assertDatabaseHas('carteiras', ['id' => $carteira->id, 'nome' => 'Original']);
     }
+
+    public function test_delete_asks_for_sweetalert_confirmation_warning_about_cascade(): void
+    {
+        $user = User::factory()->create();
+        Carteira::factory()->for($user)->create();
+
+        $this->actingAs($user)->get(route('carteiras.index'))
+            ->assertOk()
+            ->assertSee('data-confirm="Excluir esta carteira?"', false)
+            ->assertSee('Todas as operações e posições desta carteira também serão excluídas.')
+            ->assertDontSee('return confirm(', false);
+    }
+
+    public function test_success_message_is_rendered_as_sweetalert_toast(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $this->followingRedirects()->post(route('carteiras.store'), ['nome' => 'Binance'])
+            ->assertOk()
+            ->assertSee('<div data-swal-toast data-icon="success" class="hidden" role="status">Carteira criada com sucesso.</div>', false);
+    }
 }

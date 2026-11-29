@@ -53,6 +53,7 @@ class AdminPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ])
-            ->brandName('Painel Administrativo - Gestor Financeiro');
+            ->brandName('Painel Administrativo - Gestor Financeiro')
+            ->favicon(asset('favicon.svg'));
     }
 }

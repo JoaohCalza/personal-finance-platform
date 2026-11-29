@@ -2,12 +2,23 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Database\Factories\OperacaoCriptoFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property int $id
+ * @property int $carteira_id
+ * @property int $criptomoeda_id
+ * @property string $tipo
+ * @property string $quantidade
+ * @property string $preco_unitario
+ * @property string|null $taxas
+ * @property CarbonInterface $data_operacao
+ */
 #[Fillable(['carteira_id', 'criptomoeda_id', 'tipo', 'quantidade', 'preco_unitario', 'taxas', 'data_operacao'])]
 class OperacaoCripto extends Model
 {

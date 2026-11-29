@@ -38,7 +38,7 @@
                                 <div class="flex justify-end gap-1">
                                     <flux:button size="sm" variant="ghost" icon="eye" :href="route('movimentacoes.show', $movimentacao)" wire:navigate :aria-label="__('Ver')" />
                                     <flux:button size="sm" variant="ghost" icon="pencil-square" :href="route('movimentacoes.edit', $movimentacao)" wire:navigate :aria-label="__('Editar')" />
-                                    <form method="POST" action="{{ route('movimentacoes.destroy', $movimentacao) }}" onsubmit="return confirm('{{ __('Excluir esta movimentação?') }}')">
+                                    <form method="POST" action="{{ route('movimentacoes.destroy', $movimentacao) }}" data-confirm="{{ __('Excluir esta movimentação?') }}">
                                         @csrf
                                         @method('DELETE')
                                         <flux:button size="sm" variant="ghost" icon="trash" type="submit" class="text-red-500!" :aria-label="__('Excluir')" />

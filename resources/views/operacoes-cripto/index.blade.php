@@ -26,6 +26,7 @@
                     <flux:table.column>{{ __('Carteira') }}</flux:table.column>
                     <flux:table.column>{{ __('Quantidade') }}</flux:table.column>
                     <flux:table.column>{{ __('Preço unitário') }}</flux:table.column>
+                    <flux:table.column>{{ __('Resultado da venda') }}</flux:table.column>
                     <flux:table.column align="end">{{ __('Ações') }}</flux:table.column>
                 </flux:table.columns>
 
@@ -38,11 +39,19 @@
                             <flux:table.cell>{{ $operacao->carteira->nome }}</flux:table.cell>
                             <flux:table.cell>{{ rtrim(rtrim(number_format((float) $operacao->quantidade, 8, ',', '.'), '0'), ',') }}</flux:table.cell>
                             <flux:table.cell>R$ {{ number_format((float) $operacao->preco_unitario, 2, ',', '.') }}</flux:table.cell>
+                            <flux:table.cell>
+                                @isset($resultados[$operacao->id])
+                                    <x-moeda :valor="$resultados[$operacao->id]['resultado']" sinal colorido class="font-medium" />
+                                    <x-variacao :valor="$resultados[$operacao->id]['percentual']" class="block text-xs" />
+                                @else
+                                    <span class="text-zinc-400">—</span>
+                                @endisset
+                            </flux:table.cell>
                             <flux:table.cell align="end">
                                 <div class="flex justify-end gap-1">
                                     <flux:button size="sm" variant="ghost" icon="eye" :href="route('operacoes-cripto.show', $operacao)" wire:navigate :aria-label="__('Ver')" />
                                     <flux:button size="sm" variant="ghost" icon="pencil-square" :href="route('operacoes-cripto.edit', $operacao)" wire:navigate :aria-label="__('Editar')" />
-                                    <form method="POST" action="{{ route('operacoes-cripto.destroy', $operacao) }}" onsubmit="return confirm('{{ __('Excluir esta operação?') }}')">
+                                    <form method="POST" action="{{ route('operacoes-cripto.destroy', $operacao) }}" data-confirm="{{ __('Excluir esta operação?') }}">
                                         @csrf
                                         @method('DELETE')
                                         <flux:button size="sm" variant="ghost" icon="trash" type="submit" class="text-red-500!" :aria-label="__('Excluir')" />

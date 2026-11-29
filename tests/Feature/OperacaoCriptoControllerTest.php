@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\AtivoCarteira;
 use App\Models\Carteira;
 use App\Models\Criptomoeda;
 use App\Models\OperacaoCripto;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Js;
 use Tests\TestCase;
 
 class OperacaoCriptoControllerTest extends TestCase
@@ -50,12 +52,12 @@ class OperacaoCriptoControllerTest extends TestCase
         $criptomoeda = Criptomoeda::factory()->create();
 
         $this->actingAs($user)->post(route('operacoes-cripto.store'), [
-            'carteira_id' => $carteira->id, 'criptomoeda_id' => $criptomoeda->id, 'tipo' => 'venda',
+            'carteira_id' => $carteira->id, 'criptomoeda_id' => $criptomoeda->id, 'tipo' => 'compra',
             'quantidade' => '0.5', 'preco_unitario' => '300000', 'data_operacao' => '2026-11-21',
         ])->assertRedirect(route('operacoes-cripto.index'));
 
         $operacao = OperacaoCripto::sole();
-        $this->assertSame('venda', $operacao->tipo);
+        $this->assertSame('compra', $operacao->tipo);
         $this->assertSame($carteira->id, $operacao->carteira_id);
         $this->assertNull($operacao->taxas);
         $this->assertSame('2026-11-21', $operacao->data_operacao->format('Y-m-d'));
@@ -64,6 +66,7 @@ class OperacaoCriptoControllerTest extends TestCase
     public function test_owned_operation_can_be_viewed_edited_updated_and_deleted(): void
     {
         $user = User::factory()->create();
+        $this->fakeApisExternas();
         $operacao = OperacaoCripto::factory()->for(Carteira::factory()->for($user))->create(['preco_unitario' => 1000]);
         $this->actingAs($user);
 
@@ -116,5 +119,94 @@ class OperacaoCriptoControllerTest extends TestCase
         ])->assertSessionHasErrors(['tipo', 'quantidade', 'preco_unitario', 'taxas', 'data_operacao']);
 
         $this->assertDatabaseCount('operacoes_cripto', 0);
+    }
+
+    public function test_position_quantity_and_average_price_follow_purchases_and_sales(): void
+    {
+        $user = User::factory()->create();
+        $carteira = Carteira::factory()->for($user)->create();
+        $criptomoeda = Criptomoeda::factory()->create();
+        $this->actingAs($user);
+        $operacao = fn (string $tipo, string $quantidade, string $preco, string $taxas, string $data): array => [
+            'carteira_id' => $carteira->id, 'criptomoeda_id' => $criptomoeda->id, 'tipo' => $tipo,
+            'quantidade' => $quantidade, 'preco_unitario' => $preco, 'taxas' => $taxas, 'data_operacao' => $data,
+        ];
+
+        $this->post(route('operacoes-cripto.store'), $operacao('compra', '2', '100', '10', '2026-11-01'));
+        $this->post(route('operacoes-cripto.store'), $operacao('compra', '2', '200', '0', '2026-11-02'));
+        $this->post(route('operacoes-cripto.store'), $operacao('venda', '1', '500', '0', '2026-11-03'));
+
+        $ativo = AtivoCarteira::sole();
+        $this->assertSame([$carteira->id, $criptomoeda->id], [$ativo->carteira_id, $ativo->criptomoeda_id]);
+        $this->assertSame('3.00000000', $ativo->quantidade);
+        $this->assertSame('152.50', $ativo->preco_medio);
+    }
+
+    public function test_sale_larger_than_available_quantity_is_rejected(): void
+    {
+        $user = User::factory()->create();
+        $compra = OperacaoCripto::factory()->for(Carteira::factory()->for($user))->create(['tipo' => 'compra', 'quantidade' => 1]);
+
+        $this->actingAs($user)->post(route('operacoes-cripto.store'), [
+            'carteira_id' => $compra->carteira_id, 'criptomoeda_id' => $compra->criptomoeda_id, 'tipo' => 'venda',
+            'quantidade' => '1.5', 'preco_unitario' => '100', 'data_operacao' => '2026-11-21',
+        ])->assertSessionHasErrors('quantidade');
+
+        $this->assertDatabaseCount('operacoes_cripto', 1);
+    }
+
+    public function test_moving_or_deleting_operations_recalculates_affected_positions(): void
+    {
+        $user = User::factory()->create();
+        $carteiraOrigem = Carteira::factory()->for($user)->create();
+        $carteiraDestino = Carteira::factory()->for($user)->create();
+        $criptomoeda = Criptomoeda::factory()->create();
+        $this->actingAs($user);
+        $dados = [
+            'carteira_id' => $carteiraOrigem->id, 'criptomoeda_id' => $criptomoeda->id, 'tipo' => 'compra',
+            'quantidade' => '1', 'preco_unitario' => '100', 'data_operacao' => '2026-11-01',
+        ];
+        $this->post(route('operacoes-cripto.store'), $dados);
+        $operacao = OperacaoCripto::sole();
+
+        $this->put(route('operacoes-cripto.update', $operacao), [...$dados, 'carteira_id' => $carteiraDestino->id]);
+
+        $this->assertSame($carteiraDestino->id, AtivoCarteira::sole()->carteira_id);
+
+        $this->delete(route('operacoes-cripto.destroy', $operacao));
+
+        $this->assertDatabaseCount('ativos_carteira', 0);
+    }
+
+    public function test_create_form_offers_current_quote_as_suggested_unit_price(): void
+    {
+        $this->fakeApisExternas(cotacoes: ['bitcoin' => ['brl' => 334528.456]]);
+        $bitcoin = Criptomoeda::factory()->create(['api_id' => 'bitcoin']);
+        Criptomoeda::factory()->create(['api_id' => 'sem-cotacao']);
+
+        $this->actingAs(User::factory()->create())->get(route('operacoes-cripto.create'))
+            ->assertOk()
+            ->assertSee('Preço atual:')
+            ->assertSee('Usar preço atual')
+            ->assertSee((string) Js::from([$bitcoin->id => 334528.46]), false);
+    }
+
+    public function test_sale_shows_realized_result_against_average_price(): void
+    {
+        $user = User::factory()->create();
+        $carteira = Carteira::factory()->for($user)->create();
+        $criptomoeda = Criptomoeda::factory()->create();
+        OperacaoCripto::factory()->for($carteira)->for($criptomoeda)->create([
+            'tipo' => 'compra', 'quantidade' => 2, 'preco_unitario' => 100, 'taxas' => 10, 'data_operacao' => '2026-11-01',
+        ]);
+        $venda = OperacaoCripto::factory()->for($carteira)->for($criptomoeda)->create([
+            'tipo' => 'venda', 'quantidade' => 1, 'preco_unitario' => 200, 'taxas' => 5, 'data_operacao' => '2026-11-02',
+        ]);
+        $this->actingAs($user);
+
+        $this->get(route('operacoes-cripto.index'))->assertOk()->assertSeeInOrder(['Resultado da venda', '+R$ 90,00', '+85,71%']);
+        $this->get(route('operacoes-cripto.show', $venda))->assertOk()
+            ->assertSeeInOrder(['Resultado da venda', '+R$ 90,00', '+85,71%'])
+            ->assertSee('Custo pelo preço médio: R$ 105,00');
     }
 }

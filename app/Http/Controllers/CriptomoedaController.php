@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Criptomoeda;
+use App\Services\AnalisePrecoService;
+use App\Services\CoinGeckoService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,9 +35,13 @@ class CriptomoedaController extends Controller
         return redirect()->route('criptomoedas.index')->with('success', 'Criptomoeda criada com sucesso.');
     }
 
-    public function show(Criptomoeda $criptomoeda): View
+    public function show(Criptomoeda $criptomoeda, CoinGeckoService $coinGecko, AnalisePrecoService $analisePreco): View
     {
-        return view('criptomoedas.show', compact('criptomoeda'));
+        return view('criptomoedas.show', [
+            'criptomoeda' => $criptomoeda,
+            'cotacao' => $coinGecko->cotacoes([$criptomoeda->api_id])[$criptomoeda->api_id] ?? null,
+            'analise' => $analisePreco->analisar($coinGecko->historico($criptomoeda->api_id)),
+        ]);
     }
 
     public function edit(Request $request, Criptomoeda $criptomoeda): View

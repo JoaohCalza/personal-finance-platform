@@ -39,7 +39,7 @@
                                     <flux:button size="sm" variant="ghost" icon="eye" :href="route('criptomoedas.show', $criptomoeda)" wire:navigate :aria-label="__('Ver')" />
                                     @if (auth()->user()->is_admin)
                                         <flux:button size="sm" variant="ghost" icon="pencil-square" :href="route('criptomoedas.edit', $criptomoeda)" wire:navigate :aria-label="__('Editar')" />
-                                        <form method="POST" action="{{ route('criptomoedas.destroy', $criptomoeda) }}" onsubmit="return confirm('{{ __('Excluir esta criptomoeda?') }}')">
+                                        <form method="POST" action="{{ route('criptomoedas.destroy', $criptomoeda) }}" data-confirm="{{ __('Excluir esta criptomoeda?') }}" data-confirm-text="{{ __('Operações, posições e alertas desta criptomoeda de todos os usuários também serão excluídos.') }}">
                                             @csrf
                                             @method('DELETE')
                                             <flux:button size="sm" variant="ghost" icon="trash" type="submit" class="text-red-500!" :aria-label="__('Excluir')" />

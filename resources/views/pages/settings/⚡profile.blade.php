@@ -15,6 +15,8 @@ new #[Title('Profile settings')] class extends Component {
     public string $name = '';
     public string $email = '';
 
+    public bool $receberResumoDiario = true;
+
     /**
      * Mount the component.
      */
@@ -22,6 +24,7 @@ new #[Title('Profile settings')] class extends Component {
     {
         $this->name = Auth::user()->name;
         $this->email = Auth::user()->email;
+        $this->receberResumoDiario = (bool) Auth::user()->receber_resumo_diario;
     }
 
     /**
@@ -34,6 +37,7 @@ new #[Title('Profile settings')] class extends Component {
         $validated = $this->validate($this->profileRules($user->id));
 
         $user->fill($validated);
+        $user->receber_resumo_diario = $this->validate(['receberResumoDiario' => ['boolean']])['receberResumoDiario'];
 
         if ($user->isDirty('email')) {
             $user->email_verified_at = null;
@@ -106,6 +110,8 @@ new #[Title('Profile settings')] class extends Component {
                     </div>
                 @endif
             </div>
+
+            <flux:switch wire:model="receberResumoDiario" :label="__('Receber resumo financeiro diário por e-mail')" :description="__('Enviado todos os dias às 8h com suas movimentações e o desempenho dos investimentos.')" />
 
             <div class="flex items-center gap-4">
                 <div class="flex items-center justify-end">

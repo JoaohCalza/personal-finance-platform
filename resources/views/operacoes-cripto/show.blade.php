@@ -27,6 +27,15 @@
                 <flux:text>{{ __('Taxas') }}</flux:text>
                 <flux:heading>R$ {{ number_format((float) ($operacao->taxas ?? 0), 2, ',', '.') }}</flux:heading>
             </div>
+            @if ($resultado !== null)
+                <div>
+                    <flux:text>{{ __('Resultado da venda') }}</flux:text>
+                    <flux:heading>
+                        <x-moeda :valor="$resultado['resultado']" sinal colorido /> <x-variacao :valor="$resultado['percentual']" class="text-sm" />
+                    </flux:heading>
+                    <flux:text size="sm">{{ __('Custo pelo preço médio: :custo', ['custo' => 'R$ '.number_format($resultado['custo'], 2, ',', '.')]) }}</flux:text>
+                </div>
+            @endif
             <div>
                 <flux:text>{{ __('Data') }}</flux:text>
                 <flux:heading>{{ $operacao->data_operacao->format('d/m/Y') }}</flux:heading>

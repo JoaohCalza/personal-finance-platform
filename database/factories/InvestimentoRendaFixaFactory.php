@@ -15,6 +15,7 @@ class InvestimentoRendaFixaFactory extends Factory
         return [
             'user_id' => User::factory(),
             'tipo' => 'cdb',
+            'indexador' => 'prefixado',
             'valor_aplicado' => fake()->randomFloat(2, 100, 100000),
             'taxa' => fake()->randomFloat(4, 5, 15),
             'data_aplicacao' => '2026-01-10',

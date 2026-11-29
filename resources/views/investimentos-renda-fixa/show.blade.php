@@ -12,9 +12,22 @@
                 <flux:heading>R$ {{ number_format((float) $investimento->valor_aplicado, 2, ',', '.') }}</flux:heading>
             </div>
             <div>
-                <flux:text>{{ __('Taxa') }}</flux:text>
-                <flux:heading>{{ $investimento->taxa !== null ? number_format((float) $investimento->taxa, 4, ',', '.').'%' : '—' }}</flux:heading>
+                <flux:text>{{ __('Rentabilidade') }}</flux:text>
+                <flux:heading>{{ $investimento->rentabilidadeFormatada() }}</flux:heading>
             </div>
+            <div>
+                <flux:text>{{ __('Valor atual estimado (bruto)') }}</flux:text>
+                <flux:heading>{{ $valorAtual !== null ? 'R$ '.number_format($valorAtual, 2, ',', '.') : __('Indisponível no momento') }}</flux:heading>
+                @if ($valorAtual !== null)
+                    <flux:text size="sm">{{ __('Rendimento:') }} <x-moeda :valor="round($valorAtual - (float) $investimento->valor_aplicado, 2)" sinal colorido /></flux:text>
+                @endif
+            </div>
+            @if ($investimento->data_vencimento !== null)
+                <div>
+                    <flux:text>{{ __('Valor no vencimento (projeção)') }}</flux:text>
+                    <flux:heading><x-moeda :valor="$valorVencimento" /></flux:heading>
+                </div>
+            @endif
             <div>
                 <flux:text>{{ __('Data de aplicação') }}</flux:text>
                 <flux:heading>{{ $investimento->data_aplicacao->format('d/m/Y') }}</flux:heading>

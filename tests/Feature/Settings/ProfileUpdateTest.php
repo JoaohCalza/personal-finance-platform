@@ -86,4 +86,18 @@ class ProfileUpdateTest extends TestCase
 
         $this->assertNotNull($user->fresh());
     }
+
+    public function test_daily_summary_preference_can_be_turned_off(): void
+    {
+        $user = User::factory()->create(['receber_resumo_diario' => true]);
+        $this->actingAs($user);
+
+        Livewire::test('pages::settings.profile')
+            ->assertSet('receberResumoDiario', true)
+            ->set('receberResumoDiario', false)
+            ->call('updateProfileInformation')
+            ->assertHasNoErrors();
+
+        $this->assertFalse($user->refresh()->receber_resumo_diario);
+    }
 }
