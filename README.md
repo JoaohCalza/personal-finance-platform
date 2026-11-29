@@ -78,7 +78,7 @@ Cada usuário vê apenas os próprios dados. Todas as consultas são filtradas p
 
 ## Screenshots
 
-As imagens ficam em [`docs/screenshots`](docs/screenshots) e foram geradas com Playwright a partir dos [dados de demonstração](#dados-de-demonstração).
+As imagens ficam em [`docs/screenshots`](docs/screenshots) e usam os [dados de demonstração](#dados-de-demonstração).
 
 ### Acesso
 
