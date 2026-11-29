@@ -28,4 +28,28 @@ class BrandingTest extends TestCase
             ->assertOk()
             ->assertSee(asset('favicon.svg'), false);
     }
+
+    public function test_login_and_register_pages_are_in_portuguese(): void
+    {
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('Entre na sua conta')
+            ->assertSee('Lembrar de mim')
+            ->assertDontSee('Log in to your account');
+
+        $this->get(route('register'))
+            ->assertOk()
+            ->assertSee('Crie sua conta')
+            ->assertSee('Confirmar senha')
+            ->assertDontSee('Create an account');
+    }
+
+    public function test_home_page_presents_current_features(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Análise de preço')
+            ->assertSee('Resumo diário')
+            ->assertSee('receba um e-mail quando o ativo chegar lá');
+    }
 }

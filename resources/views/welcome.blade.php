@@ -45,7 +45,7 @@
                         </h1>
 
                         <p class="max-w-xl text-lg text-zinc-600 dark:text-zinc-400">
-                            {{ __('Registre receitas e gastos por categoria, acompanhe suas criptomoedas e a renda fixa, e veja o saldo e o resultado da carteira atualizados — no computador ou no celular.') }}
+                            {{ __('Registre receitas e gastos por categoria, acompanhe criptomoedas e renda fixa com cotações em tempo real e receba alertas e um resumo diário por e-mail — no computador ou no celular.') }}
                         </p>
 
                         <div class="flex flex-wrap gap-3">
@@ -122,12 +122,15 @@
 
                     <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         @foreach ([
-                            ['arrows-right-left', 'Receitas e gastos', 'Registre entradas e saídas com valor, descrição, categoria e data.'],
-                            ['tag', 'Categorias', 'Organize tudo em categorias como alimentação, transporte e lazer.'],
-                            ['wallet', 'Carteira de cripto', 'Lance compras e vendas e veja preço médio, quantidade e valor investido.'],
-                            ['chart-bar', 'Lucro e prejuízo', 'Cotações atualizadas por API mostram o resultado de cada posição.'],
-                            ['building-library', 'Renda fixa', 'Cadastre aplicações com tipo, taxa, valor aplicado e vencimento.'],
-                            ['bell-alert', 'Alertas de preço', 'Defina um valor-alvo e acompanhe quando o ativo chegar lá.'],
+                            ['arrows-right-left', 'Receitas e gastos', 'Registre entradas e saídas por categoria e acompanhe o saldo do mês e o saldo disponível.'],
+                            ['wallet', 'Carteira de cripto', 'Lance compras e vendas; a quantidade e o preço médio de cada moeda são calculados automaticamente.'],
+                            ['chart-bar', 'Lucro e prejuízo', 'Cotações do CoinGecko mostram o resultado em aberto de cada posição e o lucro realizado em cada venda.'],
+                            ['presentation-chart-line', 'Análise de preço', 'Médias móveis, IFR e volatilidade indicam se cada criptomoeda está em alta, em baixa ou lateral.'],
+                            ['building-library', 'Renda fixa', 'Aplicações prefixadas ou em % do CDI, com valor atual estimado pelo Banco Central e projeção no vencimento.'],
+                            ['currency-dollar', 'Reais ou dólar', 'Veja a carteira de cripto em BRL ou em USD com um clique.'],
+                            ['bell-alert', 'Alertas de preço', 'Defina um valor-alvo e receba um e-mail quando o ativo chegar lá.'],
+                            ['envelope', 'Resumo diário', 'Todo dia às 8h, um e-mail com suas movimentações e o desempenho dos investimentos.'],
+                            ['shield-check', 'Seus dados protegidos', 'Cada pessoa vê apenas os próprios dados, com login seguro, autenticação em dois fatores e passkeys.'],
                         ] as [$icone, $titulo, $descricao])
                             <div class="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
                                 <span class="flex size-10 items-center justify-center rounded-lg bg-emerald-600/10 text-emerald-600 dark:text-emerald-400">
@@ -150,7 +153,7 @@
                             @foreach ([
                                 ['Crie sua conta', 'Cadastro rápido com nome, e-mail e senha.'],
                                 ['Monte suas categorias e carteiras', 'Defina como quer organizar seu dinheiro e seus ativos.'],
-                                ['Registre e acompanhe', 'Lance suas movimentações e veja o saldo e os resultados na hora.'],
+                                ['Registre e acompanhe', 'Lance movimentações e operações — inclusive as anteriores ao cadastro — e veja o saldo e os resultados na hora.'],
                             ] as $indice => [$titulo, $descricao])
                                 <li class="flex gap-4">
                                     <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-emerald-600 font-semibold text-white">{{ $indice + 1 }}</span>

@@ -1,12 +1,24 @@
-# Finanças Pessoais
+<h1 align="center">Finanças Pessoais</h1>
 
-Plataforma web para controle de finanças pessoais e acompanhamento de investimentos em criptomoedas e renda fixa.
+<p align="center">
+  <strong>Plataforma web para controle de finanças pessoais e acompanhamento de investimentos em criptomoedas e renda fixa.</strong>
+</p>
 
-O usuário registra receitas, despesas e operações de compra e venda. O sistema calcula o preço médio e o lucro ou prejuízo com cotações em tempo real, estima o rendimento da renda fixa pelo CDI, analisa o comportamento dos preços e avisa por e-mail quando um alerta é atingido.
+<p align="center">
+  O usuário registra receitas, despesas e operações de compra e venda. O sistema calcula o preço médio e o lucro ou prejuízo com cotações em tempo real, estima o rendimento da renda fixa pelo CDI, analisa o comportamento dos preços e avisa por e-mail quando um alerta é atingido.
+</p>
 
-`Laravel 13` `PHP 8.3` `Livewire 4` `Flux UI` `Filament 5` `Tailwind CSS 4` `PostgreSQL 16` `Docker`
+<p align="center">
+  <img alt="Laravel 13" src="https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white">
+  <img alt="PHP 8.3" src="https://img.shields.io/badge/PHP-8.3-777BB4?logo=php&logoColor=white">
+  <img alt="Livewire 4" src="https://img.shields.io/badge/Livewire-4-FB70A9?logo=livewire&logoColor=white">
+  <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?logo=tailwindcss&logoColor=white">
+  <img alt="Vite 8" src="https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white">
+  <img alt="PostgreSQL 16" src="https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white">
+  <img alt="Docker Compose" src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white">
+</p>
 
-![Dashboard](docs/screenshots/03-dashboard.png)
+---
 
 ## Sumário
 
@@ -27,7 +39,7 @@ O usuário registra receitas, despesas e operações de compra e venda. O sistem
 | Perfil | Quem é | O que faz |
 |---|---|---|
 | Usuário | Pessoa que controla as próprias finanças | Registra movimentações e investimentos, acompanha a carteira, configura alertas e recebe o resumo diário |
-| Administrador | Responsável pelo sistema | Tem tudo do usuário, além do painel administrativo (Filament), da listagem de usuários e do cadastro de criptomoedas |
+| Administrador | Responsável pelo sistema | Tem tudo do usuário, além da listagem de usuários e do cadastro de criptomoedas |
 
 Cada usuário vê apenas os próprios dados. Todas as consultas são filtradas pelo usuário autenticado, e o acesso a registros de outros usuários retorna `403`.
 
@@ -60,7 +72,7 @@ Cada usuário vê apenas os próprios dados. Todas as consultas são filtradas p
 
 ### Geral
 - Autenticação com Laravel Fortify: cadastro, login, 2FA e passkeys
-- Painel administrativo com Filament, restrito a administradores
+- Listagem de usuários e cadastro de criptomoedas restritos a administradores
 - Confirmações de exclusão e mensagens de sucesso com SweetAlert2
 - Tema claro e escuro
 
@@ -106,9 +118,9 @@ As imagens ficam em [`docs/screenshots`](docs/screenshots) e foram geradas com P
 |---|---|
 | ![E-mail de alerta](docs/screenshots/14-email-alerta.png) | ![E-mail de resumo diário](docs/screenshots/15-email-resumo-diario.png) |
 
-| Perfil (resumo diário) | Painel administrativo |
-|---|---|
-| ![Perfil](docs/screenshots/13-perfil-resumo-diario.png) | ![Painel administrativo](docs/screenshots/16-admin-usuarios.png) |
+| Perfil (resumo diário) |
+|---|
+| ![Perfil](docs/screenshots/13-perfil-resumo-diario.png) |
 
 ## Arquitetura e tecnologias
 
@@ -116,7 +128,7 @@ As imagens ficam em [`docs/screenshots`](docs/screenshots) e foram geradas com P
 ┌───────────────────────────┐        ┌───────────────────────────┐        ┌──────────────┐
 │  Navegador                │  HTTP  │  Laravel 13 (app)         │        │  PostgreSQL  │
 │  Blade + Livewire + Flux  │ ─────▶ │  Controllers · Services   │ ─────▶ │      16      │
-│  Alpine · SweetAlert2     │ ◀───── │  Filament (/admin)        │        │    :5432     │
+│  Alpine · SweetAlert2     │ ◀───── │  Notifications · Mail     │        │    :5432     │
 └───────────────────────────┘  :8000 └────────────┬──────────────┘        └──────────────┘
                                                   │
                      ┌────────────────────────────┼─────────────────────────────┐
@@ -136,7 +148,6 @@ As imagens ficam em [`docs/screenshots`](docs/screenshots) e foram geradas com P
 |---|---|
 | Interface | Blade, Livewire 4, Flux UI 2, Alpine.js, Tailwind CSS 4, SweetAlert2, Vite 8 |
 | Backend | Laravel 13, PHP 8.3, Eloquent ORM, Laravel Fortify, Laravel Scheduler, Notifications |
-| Painel administrativo | Filament 5 |
 | Banco de dados | PostgreSQL 16 |
 | Integrações | CoinGecko API, API SGS do Banco Central |
 | Infraestrutura | Docker Compose: app, scheduler, postgres, vite e mailpit |
@@ -188,7 +199,6 @@ docker compose exec app php artisan db:seed --class=DemoSeeder
 | Serviço | URL |
 |---|---|
 | Aplicação | http://localhost:8000 |
-| Painel administrativo | http://localhost:8000/admin |
 | Mailpit (e-mails enviados) | http://localhost:8025 |
 | Vite (dev server) | http://localhost:5174 |
 | PostgreSQL | localhost:5432 (usuário `postgres` / senha `postgres`) |
@@ -234,7 +244,7 @@ O usuário demo já tem duas carteiras com operações em BTC, ETH e SOL (inclui
    O e-mail aparece no **Mailpit** (http://localhost:8025) e o aviso aparece em "Alertas disparados" no dashboard. Sem rodar o comando, o scheduler faz isso sozinho em até 10 minutos.
 8. **Resumo diário.** Rode `docker compose exec app php artisan resumo:enviar-diario` e abra o e-mail no Mailpit. A opção de receber ou não fica em **Configurações › Perfil**.
 9. **Confirmações.** Tente excluir uma carteira: o SweetAlert avisa que as operações dela também serão excluídas.
-10. **Administração.** Entre com `admin@financas.local` e acesse `/admin` para gerenciar os usuários.
+10. **Administração.** Entre com `admin@financas.local`: o menu passa a mostrar **Usuários**, e a tela de **Criptomoedas** permite cadastrar novas moedas.
 11. **Isolamento entre usuários.** Crie outra conta em **Criar conta** e confirme que nenhum dado do usuário demo aparece.
 
 ### Testes automatizados
@@ -251,7 +261,6 @@ Os testes usam SQLite em memória e não tocam o banco de desenvolvimento. Todas
 personal-finance-platform/
 ├── app/
 │   ├── Console/Commands/        # alertas:verificar e resumo:enviar-diario
-│   ├── Filament/Resources/      # Painel administrativo (usuários)
 │   ├── Http/Controllers/        # Dashboard, investimentos e CRUDs
 │   ├── Models/                  # User, Categoria, Movimentacao, Carteira, Criptomoeda,
 │   │                            # OperacaoCripto, AtivoCarteira, InvestimentoRendaFixa, Alerta
