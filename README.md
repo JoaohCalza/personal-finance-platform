@@ -112,15 +112,11 @@ As imagens ficam em [`docs/screenshots`](docs/screenshots) e foram geradas com P
 |---|---|
 | ![Alertas](docs/screenshots/11-alertas.png) | ![Confirmação de exclusão](docs/screenshots/12-confirmacao-exclusao.png) |
 
-### E-mails e configurações
+### E-mails
 
 | E-mail de alerta | E-mail de resumo diário |
 |---|---|
 | ![E-mail de alerta](docs/screenshots/14-email-alerta.png) | ![E-mail de resumo diário](docs/screenshots/15-email-resumo-diario.png) |
-
-| Perfil (resumo diário) |
-|---|
-| ![Perfil](docs/screenshots/13-perfil-resumo-diario.png) |
 
 ## Arquitetura e tecnologias
 
@@ -392,4 +388,13 @@ users ──< notifications                                     (alertas dispara
 
 ## Autor
 
-João Henrique Calza
+<table>
+  <tr>
+    <td align="center">
+      <a href="https://github.com/JoaohCalza">
+        <img src="https://github.com/JoaohCalza.png" width="100" alt="João Henrique Calza"><br>
+        <sub>João Henrique Calza</sub>
+      </a>
+    </td>
+  </tr>
+</table>
